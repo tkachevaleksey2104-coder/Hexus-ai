@@ -11,33 +11,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Unzip source
-        run: unzip -q NEXUS_AI_Android_Source_v0.2.0.zip -d src
-
-      - name: Fix JVM target
-        run: |
-          F=$(find src -path '*/app/build.gradle.kts' | head -1)
-          cat >> "$F" <<'EOF'
-
-          android {
-              compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }
-          }
-          EOF
-
-      - name: Fix setContent import and dependency
-        run: |
-          M=$(find src -name MainActivity.kt | head -1)
-          grep -q "androidx.activity.compose.setContent" "$M" || \
-            sed -i '0,/^package .*/s//&\n\nimport androidx.activity.compose.setContent/' "$M"
-          F=$(find src -path '*/app/build.gradle.kts' | head -1)
-          grep -q "activity-compose" "$F" || cat >> "$F" <<'EOF'
-
-          dependencies {
-              implementation("androidx.activity:activity-compose:1.8.2")
-          }
-          EOF
+        run: unzip -q NEXUS_AI_Android_Source_v0.3.0.zip -d src
 
       - uses: actions/setup-java@v5
         with:
