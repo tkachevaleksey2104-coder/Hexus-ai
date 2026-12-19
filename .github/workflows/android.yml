@@ -26,6 +26,19 @@ jobs:
           }
           EOF
 
+      - name: Fix setContent import and dependency
+        run: |
+          M=$(find src -name MainActivity.kt | head -1)
+          grep -q "androidx.activity.compose.setContent" "$M" || \
+            sed -i '0,/^package .*/s//&\n\nimport androidx.activity.compose.setContent/' "$M"
+          F=$(find src -path '*/app/build.gradle.kts' | head -1)
+          grep -q "activity-compose" "$F" || cat >> "$F" <<'EOF'
+
+          dependencies {
+              implementation("androidx.activity:activity-compose:1.8.2")
+          }
+          EOF
+
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
