@@ -12,7 +12,7 @@ jobs:
 
       - name: Unzip newest source
         run: |
-          ZIP=$(ls NEXUS_AI_Android_Source_v*.zip | sort -V | tail -1)
+          ZIP=$(ls NEXUS_AI_Android_*.zip | sort -V | tail -1)
           echo "Building from $ZIP"
           unzip -q "$ZIP" -d src
 
