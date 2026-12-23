@@ -5,7 +5,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-
+import androidx.compose.ui.platform.LocalContext
 @Composable
 fun SettingsDrawer(modifier: Modifier = Modifier) {
     Surface(modifier = modifier.fillMaxHeight()) {
