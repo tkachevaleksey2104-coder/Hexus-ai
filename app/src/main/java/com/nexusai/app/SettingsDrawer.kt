@@ -12,7 +12,7 @@ fun SettingsDrawer(modifier: Modifier = Modifier) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(text = "Меню настроек", style = MaterialTheme.typography.titleMedium)
             Spacer(modifier = Modifier.height(16.dp))
-            // Квота скрыта по запросу пользователя
+            // Квота скрыта по запросу пользователя скрыта
         }
     }
 }
