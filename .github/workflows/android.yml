@@ -16,6 +16,11 @@ jobs:
           echo "Building from $ZIP"
           unzip -q "$ZIP" -d src
 
+      - name: Fix LocalContext import
+        run: |
+          F=$(find src -name SettingsDrawer.kt | head -1)
+          grep -q '^import androidx.compose.ui.platform.LocalContext' "$F" || sed -i '/^package /a import androidx.compose.ui.platform.LocalContext' "$F"
+
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
