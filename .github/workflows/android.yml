@@ -32,7 +32,7 @@ jobs:
 
       - name: Unzip source
         run: |
-          unzip -q NEXUS_AI_0x0_x_24.zip -d src
+          unzip -q "$(ls NEXUS_AI_*.zip | sort -V | tail -n 1)" -d src
 
       - name: Build APK
         run: |
