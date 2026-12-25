@@ -1,42 +1,55 @@
 name: Build NEXUS AI APK
 
 on:
-  push:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Unzip newest source
-        run: |
-          ZIP=$(ls NEXUS_AI_Android_*.zip | sort -V | tail -1)
-          echo "Building from $ZIP"
-          unzip -q "$ZIP" -d src
-
-      - name: Fix LocalContext import
-        run: |
-          F=$(find src -name SettingsDrawer.kt | head -1)
-          grep -q '^import androidx.compose.ui.platform.LocalContext' "$F" || sed -i '/^package /a import androidx.compose.ui.platform.LocalContext' "$F"
-
-      - uses: actions/setup-java@v5
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.9
+          gradle-version: '8.9'
 
-      - name: Build debug APK
+      - name: Unzip source
         run: |
-          cd "$(dirname "$(find src -name 'settings.gradle*' | head -1)")"
-          gradle assembleDebug
+          unzip -q NEXUS_AI_0x0_x_24.zip -d src
 
-      - uses: actions/upload-artifact@v4
+      - name: Build APK
+        run: |
+          SETTINGS=$(find src -type f \( -name settings.gradle -o -name settings.gradle.kts \) | head -n 1)
+          if [ -z "$SETTINGS" ]; then
+            echo "Gradle settings file not found"
+            exit 1
+          fi
+          cd "$(dirname "$SETTINGS")"
+          if [ -f gradlew ]; then
+            chmod +x gradlew
+            ./gradlew assembleDebug --stacktrace
+          else
+            gradle assembleDebug --stacktrace
+          fi
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
-          name: app-debug
+          name: NEXUS-AI-debug
           path: src/**/build/outputs/apk/debug/*.apk
-
+          if-no-files-found: error
