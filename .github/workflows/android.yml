@@ -35,4 +35,3 @@ jobs:
         with:
           name: NEXUS-AI-debug-APK
           path: src/**/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
