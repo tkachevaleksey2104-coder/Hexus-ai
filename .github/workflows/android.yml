@@ -9,49 +9,30 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Java 17
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
-      - name: Android SDK
-        uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
-
-      - name: Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-
       - name: Unzip source
-        run: |
-          unzip -q "$(ls NEXUS_AI_*.zip | sort -V | tail -n 1)" -d src
-
+        run: unzip -q "$(ls NEXUS_AI_*.zip | sort -V | tail -n 1)" -d src
       - name: Build APK
         run: |
-          SETTINGS=$(find src -type f \( -name settings.gradle -o -name settings.gradle.kts \) | head -n 1)
-          if [ -z "$SETTINGS" ]; then
-            echo "Gradle settings not found"
-            exit 1
-          fi
-          cd "$(dirname "$SETTINGS")"
-          if [ -f gradlew ]; then
-            chmod +x gradlew
-            ./gradlew assembleDebug --stacktrace
-          else
-            gradle assembleDebug --stacktrace
-          fi
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+          set -o pipefail
+          cd "$(dirname "$(find src -name 'settings.gradle*' | head -n 1)")"
+          gradle assembleDebug 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+      - name: ERRORS
+        if: failure()
+        run: grep -A15 -E "^e: |error:|What went wrong" build.log | head -n 80
+      - uses: actions/upload-artifact@v4
         with:
-          name: NEXUS-AI-debug
+          name: NEXUS-AI-debug-APK
           path: src/**/build/outputs/apk/debug/*.apk
           if-no-files-found: error
