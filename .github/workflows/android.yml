@@ -22,7 +22,8 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Unzip source
-        run: unzip -q "$(ls NEXUS_AI_*.zip | sort -V | tail -n 1)" -d src
+        run: |
+          unzip -q "$(ls NEXUS_AI_*.zip | sort -V | tail -n 1)" -d src
       - name: Build APK
         run: |
           set -o pipefail
@@ -30,8 +31,10 @@ jobs:
           gradle assembleDebug 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
       - name: ERRORS
         if: failure()
-        run: grep -A15 -E "^e: |error:|What went wrong" build.log | head -n 80
+        run: |
+          grep -A15 -E "^e: |error:|What went wrong" build.log | head -n 80
       - uses: actions/upload-artifact@v4
         with:
           name: NEXUS-AI-debug-APK
           path: src/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
